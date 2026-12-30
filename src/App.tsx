@@ -26,14 +26,18 @@ type ChatMessage = { id: string; role: 'agent' | 'user'; text: string }
 
 const categories = ['Food', 'Housing', 'Transport', 'Shopping', 'Health', 'Entertainment', 'Salary', 'Other']
 const seedTransactions: Transaction[] = [
-  { id: '1', title: 'Monthly salary', category: 'Salary', amount: 5200, type: 'income', date: '2026-12-28' },
-  { id: '2', title: 'Apartment rent', category: 'Housing', amount: 1450, type: 'expense', date: '2026-12-27' },
-  { id: '3', title: 'Weekly groceries', category: 'Food', amount: 186.40, type: 'expense', date: '2026-12-26' },
-  { id: '4', title: 'City train pass', category: 'Transport', amount: 72, type: 'expense', date: '2026-12-24' },
-  { id: '5', title: 'Freelance project', category: 'Other', amount: 850, type: 'income', date: '2026-12-22' },
+  { id: '1', title: 'Monthly salary', category: 'Salary', amount: 285000, type: 'income', date: '2026-12-28' },
+  { id: '2', title: 'Apartment rent', category: 'Housing', amount: 85000, type: 'expense', date: '2026-12-27' },
+  { id: '3', title: 'Weekly groceries', category: 'Food', amount: 24500, type: 'expense', date: '2026-12-26' },
+  { id: '4', title: 'Metro card recharge', category: 'Transport', amount: 6000, type: 'expense', date: '2026-12-24' },
+  { id: '5', title: 'Freelance project', category: 'Other', amount: 95000, type: 'income', date: '2026-12-22' },
 ]
 
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const money = new Intl.NumberFormat('en-PK', {
+  style: 'currency',
+  currency: 'PKR',
+  maximumFractionDigits: 0,
+})
 
 function inferCategory(text: string) {
   const value = text.toLowerCase()
@@ -56,7 +60,7 @@ function App() {
   const [chatOpen, setChatOpen] = useState(true)
   const [chatInput, setChatInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 'welcome', role: 'agent', text: 'Hi! I can add transactions or summarize your spending. Try “spent $24 on groceries” or “how much did I spend?”' },
+    { id: 'welcome', role: 'agent', text: 'Hi! I can add transactions or summarize your spending. Try “spent Rs 2400 on groceries” or “how much did I spend?”' },
   ])
 
   useEffect(() => {
@@ -102,18 +106,18 @@ function App() {
     setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'user', text }])
     setChatInput('')
 
-    const amountMatch = text.match(/\$?\s*(\d+(?:\.\d{1,2})?)/)
+    const amountMatch = text.match(/(?:Rs\.?|PKR|₨)?\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i)
     const wantsIncome = /\b(income|received|earned|salary)\b/i.test(text)
     const wantsExpense = /\b(spent|paid|bought|expense|add)\b/i.test(text)
     let response: string
 
     if (amountMatch && (wantsExpense || wantsIncome)) {
-      const amount = Number(amountMatch[1])
+      const amount = Number(amountMatch[1].replace(/,/g, ''))
       const type: TransactionType = wantsIncome ? 'income' : 'expense'
       const category = inferCategory(text)
       const title = text
         .replace(/\b(spent|paid|bought|add|expense|income|received|earned|salary)\b/gi, '')
-        .replace(/\$?\d+(?:\.\d{1,2})?/g, '')
+        .replace(/(?:Rs\.?|PKR|₨)?\s*\d+(?:,\d{3})*(?:\.\d{1,2})?/gi, '')
         .replace(/\bon\b|\bfor\b/gi, '')
         .replace(/\s+/g, ' ')
         .trim()
@@ -135,7 +139,7 @@ function App() {
         ? `${top[0]} is your largest expense category at ${money.format(top[1])}.`
         : 'You do not have any expenses yet.'
     } else {
-      response = 'I can add an expense like “spent $24 on groceries”, record income like “received $500 salary”, or answer “how much did I spend?”'
+      response = 'I can add an expense like “spent Rs 2400 on groceries”, record income like “received Rs 50000 salary”, or answer “how much did I spend?”'
     }
 
     setMessages((current) => [...current, { id: crypto.randomUUID(), role: 'agent', text: response }])

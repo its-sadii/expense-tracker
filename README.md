@@ -1,6 +1,6 @@
 # Clarity Expense Tracker
 
-A responsive expense tracker with a built-in finance agent. Transactions persist in the browser with local storage.
+A responsive PKR expense tracker with a built-in finance agent. Transactions persist in the browser with local storage.
 
 ## Development
 
